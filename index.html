@@ -148,6 +148,12 @@
     details p { margin-top: .4rem; color: var(--muted); font-size: .9375rem; }
     .example-link { display: inline-block; margin-top: .75rem; font-size: .9375rem; font-weight: 650; }
 
+    .real { padding-block: 0 2.3rem; }
+    .real h2 { font-family: Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 500; }
+    .real figure { margin: 1rem 0 0; }
+    .real .shot { overflow-x: auto; border: 1px solid var(--line); border-radius: .85rem; background: #1e1e1e; }
+    .real img { display: block; width: 100%; min-width: 48rem; height: auto; }
+    .real figcaption { margin-top: .6rem; max-width: 64ch; color: var(--muted); font-size: .9375rem; }
     .workflow { padding-block: 1.9rem 2.3rem; border-top: 1px solid var(--line); }
     .workflow > h2, .review h2 { font-family: Georgia, serif; font-size: clamp(1.75rem, 3.5vw, 2.4rem); font-weight: 500; }
     .steps {
@@ -220,6 +226,15 @@
           <a class="example-link" href="https://www.ebay.com/sch/i.html?_nkw=House+of+Secrets+103+1972">Search eBay for this issue</a>
         </article>
       </section>
+    </section>
+
+    <section class="real" aria-labelledby="real-title">
+      <h2 id="real-title">Alerts in the desktop app</h2>
+      <figure>
+        <div class="shot"><a href="images/deal-watch-alerts.png"><img src="images/deal-watch-alerts.png" width="2000" height="436" loading="lazy"
+          alt="Five Deal Watch alerts for ended eBay auctions, including Batman #181 and Tales to Astonish #90. Each shows the auction end time, bid, shipping, guide value, the highest bid that still counts as a deal, the fair market value from recorded sales, and buttons to open the listing on eBay."></a></div>
+        <figcaption>Real alerts from the Deal Watch desktop pilot (ended auctions). Each alert shows the bid and shipping, the guide value, the highest price that still counts as a deal, and the fair market value from recorded sales, with a button to open the listing on eBay. Select the image to view it full size.</figcaption>
+      </figure>
     </section>
 
     <section class="workflow" aria-labelledby="workflow-title">
