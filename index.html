@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Deal Watch is a private macOS pilot that helps comic collectors find live listings on eBay US.">
+  <meta name="color-scheme" content="light">
+  <title>Deal Watch for comic collectors</title>
+  <style>
+    :root {
+      --ink: #15243b;
+      --muted: #44566e;
+      --accent: #204ab3;
+      --accent-dark: #17377f;
+      --wash: #edf3ff;
+      --paper: #fbfcff;
+      --line: #ccd8e8;
+      font: 100%/1.55 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: var(--accent-dark); text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .13em; }
+    :focus-visible { outline: .18rem solid var(--accent); outline-offset: .3rem; }
+    h1, h2, h3, p { margin: 0; }
+    h2, h3 { line-height: 1.2; }
+    p { max-width: 64ch; }
+
+    .wrap { width: min(69rem, calc(100% - 3rem)); margin-inline: auto; }
+    .skip {
+      position: absolute;
+      inset: .75rem auto auto .75rem;
+      z-index: 1;
+      padding: .5rem .8rem;
+      background: white;
+      transform: translateY(-200%);
+    }
+    .skip:focus { transform: none; }
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem 1.5rem;
+      padding-block: 1.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .wordmark { display: inline-flex; align-items: center; gap: .65rem; font-weight: 750; }
+    .mark {
+      display: grid;
+      place-items: center;
+      inline-size: 2rem;
+      block-size: 2rem;
+      border-radius: .55rem;
+      background: var(--ink);
+    }
+    .mark::before {
+      content: "";
+      inline-size: .85rem;
+      block-size: .85rem;
+      border: .19rem solid white;
+      border-radius: 50%;
+    }
+    .masthead a { font-size: .9375rem; font-weight: 680; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+      align-items: center;
+      gap: clamp(2rem, 5vw, 4.5rem);
+      padding-block: clamp(2.75rem, 7vw, 6rem);
+    }
+    .eyebrow { font-size: .875rem; font-weight: 720; color: var(--accent-dark); }
+    h1 {
+      margin-top: .65rem;
+      max-width: 14ch;
+      font-family: Georgia, serif;
+      font-size: clamp(2.75rem, 6.1vw, 5.2rem);
+      font-weight: 500;
+      letter-spacing: -.058em;
+      line-height: 1.02;
+      text-wrap: balance;
+    }
+    .intro { margin-top: 1.2rem; color: var(--muted); font-size: 1.125rem; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.75rem;
+      padding: .65rem .95rem;
+      border-radius: .45rem;
+      background: var(--accent);
+      color: white;
+      font-size: .9375rem;
+      font-weight: 680;
+      text-decoration: none;
+    }
+    .button:hover { background: var(--accent-dark); text-decoration: underline; }
+    .hero .button { margin-top: 1.45rem; }
+
+    .example {
+      min-width: 0;
+      padding: clamp(1rem, 3.5vw, 2rem);
+      border: 1px solid var(--line);
+      border-radius: 1.25rem;
+      background: radial-gradient(ellipse at top right, #d9e7ff, transparent 70%), var(--wash);
+    }
+    .example-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .35rem 1rem;
+      margin-bottom: .85rem;
+    }
+    .example-header h2 { font-size: 1rem; }
+    .sample-label, .edition { color: var(--muted); font-size: .875rem; }
+    .alert {
+      padding: clamp(1rem, 3vw, 1.65rem);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      box-shadow: 0 .8rem 2rem #243c6410;
+    }
+    .alert h3 { margin-top: .25rem; font-family: Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); }
+    .alert .edition { margin-top: .35rem; }
+    .quote {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(7.25rem, 100%), 1fr));
+      gap: .75rem 1.15rem;
+      margin-block: 1.2rem 1rem;
+      padding-block: .9rem;
+      border-block: 1px solid var(--line);
+    }
+    .quote dt { font-size: .875rem; color: var(--muted); }
+    .quote dd { margin: .15rem 0 0; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    details { margin-top: .9rem; }
+    summary {
+      width: fit-content;
+      padding-block: .25rem;
+      color: var(--accent-dark);
+      font-size: .9375rem;
+      font-weight: 680;
+      cursor: pointer;
+    }
+    details p { margin-top: .4rem; color: var(--muted); font-size: .9375rem; }
+    .example-link { display: inline-block; margin-top: .75rem; font-size: .9375rem; font-weight: 650; }
+
+    .workflow { padding-block: 1.9rem 2.3rem; border-top: 1px solid var(--line); }
+    .workflow > h2, .review h2 { font-family: Georgia, serif; font-size: clamp(1.75rem, 3.5vw, 2.4rem); font-weight: 500; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem 2rem;
+      margin-top: 1.25rem;
+    }
+    .steps h3 { margin-bottom: .45rem; font-size: 1rem; }
+    .steps p, .review p, .data p { color: var(--muted); }
+    .review {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+      gap: 1.5rem 3rem;
+      padding: clamp(1.25rem, 4vw, 2.5rem);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: var(--wash);
+    }
+    .review p, .data p { margin-top: .65rem; }
+    .review h3, .data h2 { font-size: 1rem; }
+    .review ol { margin: .65rem 0 0; padding-left: 1.25rem; color: var(--muted); }
+    .review li + li { margin-top: .4rem; }
+    .data { padding-block: 1.5rem 2.5rem; }
+
+    @media (max-width: 48rem) {
+      .hero, .review { grid-template-columns: 1fr; }
+      h1 { max-width: 17ch; }
+      .hero { gap: 1.75rem; }
+    }
+    @media (max-width: 35rem) {
+      .wrap { width: calc(100% - 2rem); }
+      .steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead wrap">
+    <span class="wordmark"><span class="mark" aria-hidden="true"></span>Deal Watch</span>
+    <nav aria-label="Main"><a href="#review">Reviewer access</a></nav>
+  </header>
+  <main class="wrap" id="main">
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">Private macOS pilot</p>
+        <h1 id="headline">Find the comics you’re looking for.</h1>
+        <p class="intro">Deal Watch helps comic collectors spot newly listed Buy It Now books and auctions ending soon on eBay US. An alert shows the issue and price, with a link to the listing. Bidding and purchases take place on eBay.</p>
+        <a class="button" href="#example">See an example alert</a>
+      </div>
+
+      <section class="example" id="example" aria-labelledby="example-title">
+        <div class="example-header">
+          <h2 id="example-title">Example alert</h2>
+          <p class="sample-label">Illustrative prices</p>
+        </div>
+        <article class="alert" aria-labelledby="sample-issue">
+          <p class="eyebrow">Buy It Now</p>
+          <h3 id="sample-issue">House of Secrets #103</h3>
+          <p class="edition">DC Comics · 1972 · Seller-stated raw 4.0</p>
+          <dl class="quote">
+            <div><dt>Item price</dt><dd>$15.00</dd></div>
+            <div><dt>U.S. shipping</dt><dd>$5.00</dd></div>
+            <div><dt>Total before tax</dt><dd>$20.00</dd></div>
+          </dl>
+          <details>
+            <summary>Why it qualified</summary>
+            <p>In this example, the title, issue number, publisher and year match the wanted book. The seller identifies the original printing and states a 4.0 grade. The price with shipping is within the collector’s target.</p>
+          </details>
+          <a class="example-link" href="https://www.ebay.com/sch/i.html?_nkw=House+of+Secrets+103+1972">Search eBay for this issue</a>
+        </article>
+      </section>
+    </section>
+
+    <section class="workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">From listing to alert</h2>
+      <div class="steps">
+        <div><h3>Find new listings</h3><p>The desktop pilot uses the eBay Browse API to find newly listed comics and check for auctions approaching their end.</p></div>
+        <div><h3>Check the details</h3><p>Deal Watch filters listings locally and checks item details for likely matches, including edition, seller-stated condition, price and shipping.</p></div>
+        <div><h3>Open on eBay</h3><p>Collectors can inspect the alert and open the original eBay listing to review the item, bid or buy. Want-list matching is in pilot testing.</p></div>
+      </div>
+    </section>
+
+    <section class="review" id="review" aria-labelledby="review-title">
+      <div>
+        <h2 id="review-title">For eBay reviewers</h2>
+        <p>Deal Watch currently runs as a private desktop pilot. To arrange a walkthrough or request test access, reply through the eBay Application Growth Check submission.</p>
+      </div>
+      <div>
+        <h3>What to review</h3>
+        <ol>
+          <li>Open <strong>Deals</strong> in the desktop app and select an alert.</li>
+          <li>Inspect the issue match, condition and price breakdown.</li>
+          <li>Follow the listing link to eBay.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="data" aria-labelledby="data-title">
+      <h2 id="data-title">Data handling</h2>
+      <p>The desktop pilot keeps its watch settings and recent listing checks on the Mac. eBay handles buyer sign-in, bidding and checkout. The example on this page uses sample data.</p>
+    </section>
+  </main>
+</body>
+</html>
